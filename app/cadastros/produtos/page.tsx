@@ -5,7 +5,8 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Shell from "@/components/Shell";
 import { alternarAtivo, listarGruposOrcamento, listarProdutos, restaurarDadosDeExemplo } from "@/lib/db";
-import { GRUPOS_DESPESA } from "@/lib/seed";
+import { GRUPOS_DESPESA, GRUPOS_PRODUTO } from "@/lib/seed";
+import { LuImage } from "react-icons/lu";
 import { normalizar } from "@/lib/partNumber";
 import type { GrupoOrcamento, Produto } from "@/lib/types";
 
@@ -15,6 +16,7 @@ function Lista() {
   const [grupos, setGrupos] = useState<GrupoOrcamento[]>([]);
   const [busca, setBusca] = useState("");
   const [tipo, setTipo] = useState(params.get("tipo") ?? "");
+  const [grupoProduto, setGrupoProduto] = useState("");
   const [mostrarInativos, setMostrarInativos] = useState(false);
 
   const carregar = () => listarProdutos().then(setProdutos);
@@ -25,6 +27,7 @@ function Lista() {
 
   const nomeGrupo = (c: string) => grupos.find((g) => g.codigo === c)?.descricao ?? "";
   const nomeDespesa = (c: string) => GRUPOS_DESPESA.find((g) => g.codigo === c)?.nome ?? c;
+  const nomeGrupoProduto = (c?: string) => GRUPOS_PRODUTO.find((g) => g.codigo === c)?.nome ?? "—";
 
   const filtrados = useMemo(() => {
     const b = normalizar(busca);
@@ -32,9 +35,10 @@ function Lista() {
       (p) =>
         (mostrarInativos || p.ativo) &&
         (!tipo || p.grupoDespesa === tipo) &&
+        (!grupoProduto || p.grupoProduto === grupoProduto) &&
         (!b || normalizar(`${p.partNumber} ${p.descricao}`).includes(b))
     );
-  }, [produtos, busca, tipo, mostrarInativos]);
+  }, [produtos, busca, tipo, grupoProduto, mostrarInativos]);
 
   return (
     <>
@@ -60,6 +64,14 @@ function Lista() {
             </option>
           ))}
         </select>
+        <select className="campo" value={grupoProduto} onChange={(e) => setGrupoProduto(e.target.value)}>
+          <option value="">Todos os grupos de produto</option>
+          {GRUPOS_PRODUTO.map((g) => (
+            <option key={g.codigo} value={g.codigo}>
+              {g.nome}
+            </option>
+          ))}
+        </select>
         <label className="check">
           <input type="checkbox" checked={mostrarInativos} onChange={(e) => setMostrarInativos(e.target.checked)} />
           Mostrar inativos
@@ -70,10 +82,12 @@ function Lista() {
         <table className="tabela">
           <thead>
             <tr>
+              <th aria-label="Foto"></th>
               <th>Part Number</th>
               <th>Descrição</th>
               <th>UM</th>
               <th>Grupo de Despesa</th>
+              <th>Grupo de Produto</th>
               <th>Grupo de Orçamento</th>
               <th>Status</th>
               <th></th>
@@ -82,10 +96,23 @@ function Lista() {
           <tbody>
             {filtrados.map((p) => (
               <tr key={p.id} className={p.ativo ? "" : "inativo"}>
-                <td><span className="pn-chip">{p.partNumber}</span></td>
+                <td>
+                  <Link href={`/cadastros/produtos/${p.id}`} className="miniatura" aria-label={`Abrir ${p.descricao}`}>
+                    {p.imagem ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.imagem} alt="" />
+                    ) : (
+                      <LuImage aria-hidden />
+                    )}
+                  </Link>
+                </td>
+                <td>
+                  <Link href={`/cadastros/produtos/${p.id}`} className="pn-chip">{p.partNumber}</Link>
+                </td>
                 <td><b>{p.descricao}</b></td>
                 <td>{p.unidade}</td>
                 <td>{nomeDespesa(p.grupoDespesa)}</td>
+                <td>{nomeGrupoProduto(p.grupoProduto)}</td>
                 <td>{p.grupoOrcamento} – {nomeGrupo(p.grupoOrcamento)}</td>
                 <td>{p.ativo ? <span className="selo selo-ok">Ativo</span> : <span className="selo">Inativo</span>}</td>
                 <td>
@@ -97,7 +124,7 @@ function Lista() {
             ))}
             {filtrados.length === 0 && (
               <tr>
-                <td colSpan={7} className="vazio">Nenhum produto encontrado.</td>
+                <td colSpan={9} className="vazio">Nenhum produto encontrado.</td>
               </tr>
             )}
           </tbody>

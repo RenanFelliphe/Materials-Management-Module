@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { LuBell } from "react-icons/lu";
 import { useEmBreve } from "./EmBreve";
 
 const MENU = [
@@ -18,28 +18,12 @@ export type Migalha = { nome: string; href?: string };
 export default function Shell({ migalhas, children }: { migalhas: Migalha[]; children: React.ReactNode }) {
   const emBreve = useEmBreve();
   const path = usePathname();
-  const [logoOk, setLogoOk] = useState(false);
-
-  // Só mostra a imagem se public/logo.png existir; senão fica o logo em texto
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => setLogoOk(true);
-    img.src = "/logo.png";
-  }, []);
-
   return (
     <div className="app">
       <header className="topo">
         <Link href="/" className="logo-area" aria-label="Início">
-          {logoOk ? (
-            // Coloque o logo oficial em public/logo.png
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src="/logo.png" alt="Grupo Energisa" />
-          ) : (
-            <span className="logo-texto">
-              <small>GRUPO</small>energisa
-            </span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.webp" alt="Grupo Energisa" />
         </Link>
         <div className="topo-centro">
           <nav className="migalhas" aria-label="Caminho">
@@ -55,7 +39,7 @@ export default function Shell({ migalhas, children }: { migalhas: Migalha[]; chi
           </nav>
           <div className="usuario">
             <button className="sino" aria-label="Notificações" onClick={() => emBreve("Notificações")}>
-              🔔<span className="ponto" />
+              <LuBell /><span className="ponto" />
             </button>
             <div className="avatar" aria-hidden>CA</div>
             <div className="usuario-info">

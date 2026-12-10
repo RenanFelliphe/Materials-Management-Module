@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { LuHourglass } from "react-icons/lu";
 
 type Ctx = { emBreve: (nome: string) => void };
 const EmBreveContext = createContext<Ctx>({ emBreve: () => {} });
@@ -25,7 +26,7 @@ export function EmBreveProvider({ children }: { children: React.ReactNode }) {
       {nome && (
         <div className="modal-fundo" onClick={() => setNome(null)}>
           <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-icone" aria-hidden>⏳</div>
+            <div className="modal-icone" aria-hidden><LuHourglass /></div>
             <h2>Em breve</h2>
             <p>
               <strong>{nome}</strong> ainda está em desenvolvimento e estará disponível nas próximas versões.

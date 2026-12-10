@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Shell from "@/components/Shell";
 import { useEmBreve } from "@/components/EmBreve";
+import { LuArchive, LuTimer } from "react-icons/lu";
 
 export default function Home() {
   const emBreve = useEmBreve();
@@ -25,7 +26,7 @@ export default function Home() {
 
           <section className="painel">
             <div className="painel-topo">
-              <span className="painel-icone" aria-hidden>🗄️</span>
+              <span className="painel-icone" aria-hidden><LuArchive /></span>
               <div>
                 <h3>Cadastros</h3>
                 <small>Consultas rápidas</small>
@@ -50,7 +51,7 @@ export default function Home() {
 
           <section className="painel">
             <div className="painel-topo">
-              <span className="painel-icone" aria-hidden>⏱️</span>
+              <span className="painel-icone" aria-hidden><LuTimer /></span>
               <div>
                 <h3>SLA</h3>
                 <small>Follow-up e Observações</small>

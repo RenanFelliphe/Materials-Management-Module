@@ -6,7 +6,6 @@ import { useEmBreve } from "@/components/EmBreve";
 
 const OUTROS = [
   { nome: "Fornecedores", desc: "Razão social, CNPJ e contato" },
-  { nome: "Usuários e permissões", desc: "Solicitante, aprovador, recebedor" },
   { nome: "Equipamentos culturais", desc: "Unidades que solicitam compras" },
   { nome: "Grupos de orçamento", desc: "Códigos usados no part number" },
 ];
@@ -20,6 +19,11 @@ export default function Cadastros() {
         <Link href="/cadastros/produtos" className="cartao cartao-ativo">
           <h3>Produtos e serviços</h3>
           <p>Cadastro com geração automática do part number</p>
+          <span className="selo selo-ok">Disponível</span>
+        </Link>
+        <Link href="/cadastros/usuarios" className="cartao cartao-ativo">
+          <h3>Usuários e permissões</h3>
+          <p>Solicitante, aprovador, comprador, recebedor</p>
           <span className="selo selo-ok">Disponível</span>
         </Link>
         {OUTROS.map((o) => (
